@@ -109,6 +109,7 @@ function switchTab(m) {
   } else {
     renderDashboard();
   }
+  atualizarListagemAusentes();
 }
 
 /* ============ PARCIAL — TABELA ============ */
@@ -148,7 +149,7 @@ function renderParcial() {
       (d, i) => `
     <tr>
       <td class="row-num">${i + 1}</td>
-      <td><input class="nome" value="${d.nome}" oninput="dadosParcial[${i}].nome=this.value" placeholder="Nome"></td>
+      <td><input class="nome" value="${d.nome}" oninput="dadosParcial[${i}].nome=this.value;atualizarListagemAusentes()" placeholder="Nome"></td>
       <td><input class="num" value="${d.ranking}" oninput="dadosParcial[${i}].ranking=this.value" placeholder="#"></td>
       <td class="performance-cell">${campoPerformanceHTML("parcial", i, "perfParcial", d.perfParcial, d.perfParcialManual)}</td>
       <td class="performance-cell">${campoPerformanceHTML("parcial", i, "perfMensal", d.perfMensal, d.perfMensalManual)}</td>
@@ -178,6 +179,7 @@ function renderParcial() {
     </tr>`,
     )
     .join("");
+  atualizarListagemAusentes();
 }
 function campoPerformanceHTML(tipo, indice, campo, valor, manual) {
   return `<div class="performance-controls"><input class="num ${manual ? "performance-manual" : "calc"}" type="number" min="0" max="100" step="0.01" value="${valor}" title="${manual ? "Ajuste manual" : "Calculado pelos indicadores"}" onchange="validarPerformanceManual('${tipo}',${indice},'${campo}',this)">${manual ? `<button class="performance-reset" type="button" onclick="resetarPerformance('${tipo}',${indice},'${campo}')" title="Voltar ao cálculo automático" aria-label="Voltar ao cálculo automático">↻</button>` : ""}</div>`;
@@ -267,7 +269,7 @@ function renderFechamento() {
       (d, i) => `
     <tr>
       <td class="row-num">${i + 1}</td>
-      <td><input class="nome" value="${d.nome}" oninput="dadosFechamento[${i}].nome=this.value" placeholder="Nome"></td>
+      <td><input class="nome" value="${d.nome}" oninput="dadosFechamento[${i}].nome=this.value;atualizarListagemAusentes()" placeholder="Nome"></td>
       <td><input class="num" value="${d.ranking}" oninput="dadosFechamento[${i}].ranking=this.value" placeholder="#"></td>
       <td class="performance-cell">${campoPerformanceHTML("fechamento", i, "perfMensal", d.perfMensal, d.perfMensalManual)}</td>
       <td><input class="num" value="${d.nvMeta}" oninput="dadosFechamento[${i}].nvMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
@@ -292,6 +294,7 @@ function renderFechamento() {
     </tr>`,
     )
     .join("");
+  atualizarListagemAusentes();
 }
 function autoCalcF(i) {
   calcFechamento(dadosFechamento[i]);

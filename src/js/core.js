@@ -202,6 +202,7 @@ function atualizarStatusHistorico() {
   } else {
     status.textContent = `Sem CSV de ${rotuloMes(mesAnterior)}`;
   }
+  atualizarListagemAusentes();
 }
 function historicoDoMesAtual() {
   const mesAnterior = mesComDeslocamento(
@@ -217,6 +218,59 @@ function normalizarNome(nome) {
     .trim()
     .replace(/\s+/g, " ")
     .toLocaleLowerCase("pt-BR");
+}
+function atualizarListagemAusentes() {
+  const painel = document.getElementById("missingRepresentatives");
+  if (!painel) return;
+  const dadosAnteriores = historicoDoMesAtual();
+  const dadosAtuais =
+    modo === "fechamento" ? dadosFechamento : dadosParcial;
+  if (
+    typeof modo !== "undefined" &&
+    modo === "dashboard"
+  ) {
+    painel.classList.add("hidden");
+    return;
+  }
+  if (!dadosAnteriores.length) {
+    painel.classList.add("hidden");
+    return;
+  }
+
+  const nomesAtuais = new Set(
+    dadosAtuais
+      .map((dados) => normalizarNome(dados.nome))
+      .filter((nome) => nome),
+  );
+  const ausentes = dadosAnteriores
+    .map((dados) => String(dados.nome || "").trim())
+    .filter((nome, indice, nomes) => {
+      const nomeNormalizado = normalizarNome(nome);
+      return (
+        nomeNormalizado &&
+        !nomesAtuais.has(nomeNormalizado) &&
+        nomes.findIndex(
+          (item) => normalizarNome(item) === nomeNormalizado,
+        ) === indice
+      );
+    });
+
+  painel.classList.remove("hidden");
+  document.getElementById("missingRepresentativesCount").textContent =
+    String(ausentes.length);
+  document.getElementById("missingRepresentativesNote").textContent =
+    ausentes.length
+      ? `Presentes no fechamento de ${rotuloMes(mesHistorico)}, mas não encontrados no CSV atual:`
+      : `Todos os representantes do mês anterior foram encontrados no CSV atual.`;
+  document.getElementById("missingRepresentativesList").innerHTML =
+    ausentes.length
+      ? ausentes
+          .map(
+            (nome) =>
+              `<li><span class="missing-dot" aria-hidden="true"></span>${escaparHTML(nome)}</li>`,
+          )
+          .join("")
+      : "";
 }
 function buscarNoHistorico(dados) {
   const nome = normalizarNome(dados.nome);
