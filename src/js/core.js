@@ -17,28 +17,40 @@ const BRAND_LOGO_MAX_BYTES = 1024 * 1024;
 let marcaAtual = carregarMarca();
 let marcaEmEdicao = null;
 /* ============ HELPERS ============ */
-const f = (v) => {
-  const valor = (v ?? "").toString().trim().replace(/\s/g, "");
-  if (!valor) return 0;
-  const ultimaVirgula = valor.lastIndexOf(",");
-  const ultimoPonto = valor.lastIndexOf(".");
-  let normalizado = valor;
+function parseNumero(valor) {
+  if (typeof valor === "number") return Number.isFinite(valor) ? valor : null;
+  const original = String(valor ?? "").trim();
+  if (!original) return null;
+  const limpo = original.replace(/R\$\s?/gi, "").replace(/\s/g, "");
+  if (!/^[-+]?(?:\d[\d.,]*|[.,]\d+)$/.test(limpo)) return null;
+  const ultimaVirgula = limpo.lastIndexOf(",");
+  const ultimoPonto = limpo.lastIndexOf(".");
+  let normalizado = limpo;
   if (ultimaVirgula !== -1 && ultimoPonto !== -1) {
     normalizado =
       ultimaVirgula > ultimoPonto
-        ? valor.replace(/\./g, "").replace(",", ".")
-        : valor.replace(/,/g, "");
+        ? limpo.replace(/\./g, "").replace(/,/g, ".")
+        : limpo.replace(/,/g, "");
   } else if (ultimaVirgula !== -1) {
     normalizado =
-      (valor.match(/,/g) || []).length > 1
-        ? valor.replace(/,/g, "")
-        : valor.replace(",", ".");
-  } else if (/^-?\d{1,3}(?:\.\d{3})+$/.test(valor)) {
-    normalizado = valor.replace(/\./g, "");
+      (limpo.match(/,/g) || []).length > 1
+        ? limpo.replace(/,/g, "")
+        : limpo.replace(",", ".");
+  } else if (/^[-+]?\d{1,3}(?:\.\d{3})+$/.test(limpo)) {
+    normalizado = limpo.replace(/\./g, "");
   }
-  const numero = parseFloat(normalizado.replace(/[^\d.-]/g, ""));
-  return Number.isFinite(numero) ? numero : 0;
+  const numero = parseFloat(normalizado);
+  return Number.isFinite(numero) ? numero : null;
+}
+const f = (valor) => {
+  const numero = parseNumero(valor);
+  return numero === null ? 0 : numero;
 };
+function valorParaInputNumero(valor) {
+  if (valor === "" || valor === null || valor === undefined) return "";
+  const numero = parseNumero(valor);
+  return numero === null ? "" : String(numero);
+}
 const fmt = (v) =>
   v.toLocaleString("pt-BR", {
     minimumFractionDigits: 2,
@@ -605,4 +617,74 @@ function calcFechamento(d) {
       pos: d.posMeta,
       mix: d.mixMeta,
     });
+}
+
+/* ============ PERSISTÊNCIA ============ */
+const STATE_KEY = "relatorios_estado_v1";
+let salvarEstadoTimer = null;
+function lerInput(id, padrao = "") {
+  const el = document.getElementById(id);
+  return el ? el.value : padrao;
+}
+function escreverInput(id, valor) {
+  const el = document.getElementById(id);
+  if (el && valor) el.value = valor;
+}
+function salvarEstado() {
+  if (salvarEstadoTimer) {
+    clearTimeout(salvarEstadoTimer);
+    salvarEstadoTimer = null;
+  }
+  try {
+    localStorage.setItem(
+      STATE_KEY,
+      JSON.stringify({
+        versao: 1,
+        modo,
+        mes: lerInput("mesInput"),
+        periodoInicio: lerInput("periodoInicioInput"),
+        periodoFim: lerInput("periodoFimInput"),
+        dadosParcial,
+        dadosFechamento,
+        dadosMesAnterior,
+        mesHistorico,
+      }),
+    );
+  } catch {
+    /* armazenamento indisponível ou sem espaço: não interrompe o uso */
+  }
+}
+function agendarSalvarEstado() {
+  if (salvarEstadoTimer) clearTimeout(salvarEstadoTimer);
+  salvarEstadoTimer = setTimeout(salvarEstado, 400);
+}
+function carregarEstado() {
+  try {
+    const estado = JSON.parse(localStorage.getItem(STATE_KEY) || "null");
+    if (!estado || typeof estado !== "object") return false;
+    if (Array.isArray(estado.dadosParcial))
+      dadosParcial = estado.dadosParcial.map((d) => novoParcial(d));
+    if (Array.isArray(estado.dadosFechamento))
+      dadosFechamento = estado.dadosFechamento.map((d) => novoFechamento(d));
+    if (Array.isArray(estado.dadosMesAnterior))
+      dadosMesAnterior = estado.dadosMesAnterior.map((d) =>
+        novoFechamento(d),
+      );
+    mesHistorico =
+      typeof estado.mesHistorico === "string" ? estado.mesHistorico : "";
+    if (["parcial", "fechamento", "dashboard"].includes(estado.modo))
+      modo = estado.modo;
+    escreverInput("mesInput", estado.mes);
+    escreverInput("periodoInicioInput", estado.periodoInicio);
+    escreverInput("periodoFimInput", estado.periodoFim);
+    return true;
+  } catch {
+    return false;
+  }
+}
+function invalidarResultados() {
+  const secao = document.getElementById("resultsSection");
+  const lista = document.getElementById("repList");
+  if (secao) secao.style.display = "none";
+  if (lista) lista.innerHTML = "";
 }

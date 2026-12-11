@@ -26,6 +26,7 @@ function handlePeriodoChange() {
   atualizarControlesPeriodo();
   atualizarStatusPeriodo();
   renderParcial();
+  agendarSalvarEstado();
 }
 function validarPeriodoParcialUI() {
   const periodo = periodoParcialAtual();
@@ -110,6 +111,7 @@ function switchTab(m) {
     renderDashboard();
   }
   atualizarListagemAusentes();
+  agendarSalvarEstado();
 }
 
 /* ============ PARCIAL — TABELA ============ */
@@ -143,35 +145,36 @@ function novoParcial(d = {}) {
   };
 }
 function renderParcial() {
+  invalidarResultados();
   dadosParcial.forEach(calcParcial);
   document.getElementById("tableBodyParcial").innerHTML = dadosParcial
     .map(
       (d, i) => `
     <tr>
       <td class="row-num">${i + 1}</td>
-      <td><input class="nome" value="${d.nome}" oninput="dadosParcial[${i}].nome=this.value;atualizarListagemAusentes()" placeholder="Nome"></td>
-      <td><input class="num" value="${d.ranking}" oninput="dadosParcial[${i}].ranking=this.value" placeholder="#"></td>
+      <td><input class="nome" value="${escaparHTML(d.nome)}" oninput="dadosParcial[${i}].nome=this.value;atualizarListagemAusentes();agendarSalvarEstado()" placeholder="Nome"></td>
+      <td><input class="num" value="${escaparHTML(d.ranking)}" oninput="dadosParcial[${i}].ranking=this.value;agendarSalvarEstado()" placeholder="#"></td>
       <td class="performance-cell">${campoPerformanceHTML("parcial", i, "perfParcial", d.perfParcial, d.perfParcialManual)}</td>
       <td class="performance-cell">${campoPerformanceHTML("parcial", i, "perfMensal", d.perfMensal, d.perfMensalManual)}</td>
-      <td><input class="num calc" value="${d.nvMetaP}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
-      <td><input class="num" value="${d.nvMetaM}" oninput="dadosParcial[${i}].nvMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.nvReal}" oninput="dadosParcial[${i}].nvReal=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.nvRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num" value="${d.tmMeta}" oninput="dadosParcial[${i}].tmMeta=this.value;autoCalcP(${i})" placeholder="3000"></td>
-      <td><input class="num" value="${d.tmReal}" oninput="dadosParcial[${i}].tmReal=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.tmPct}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num calc" value="${d.ovMetaP}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
-      <td><input class="num" value="${d.ovMetaM}" oninput="dadosParcial[${i}].ovMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.ovReal}" oninput="dadosParcial[${i}].ovReal=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.ovRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num calc" value="${d.posMetaP}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
-      <td><input class="num" value="${d.posMetaM}" oninput="dadosParcial[${i}].posMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.posReal}" oninput="dadosParcial[${i}].posReal=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.posRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num calc" value="${d.mixMetaP}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
-      <td><input class="num" value="${d.mixMetaM}" oninput="dadosParcial[${i}].mixMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.mixReal}" oninput="dadosParcial[${i}].mixReal=this.value;autoCalcP(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.mixRes}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num calc" value="${escaparHTML(d.nvMetaP)}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
+      <td><input class="num" value="${escaparHTML(d.nvMetaM)}" oninput="dadosParcial[${i}].nvMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.nvReal)}" oninput="dadosParcial[${i}].nvReal=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.nvRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.tmMeta)}" oninput="dadosParcial[${i}].tmMeta=this.value;autoCalcP(${i})" placeholder="3000"></td>
+      <td><input class="num" value="${escaparHTML(d.tmReal)}" oninput="dadosParcial[${i}].tmReal=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.tmPct)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num calc" value="${escaparHTML(d.ovMetaP)}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
+      <td><input class="num" value="${escaparHTML(d.ovMetaM)}" oninput="dadosParcial[${i}].ovMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.ovReal)}" oninput="dadosParcial[${i}].ovReal=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.ovRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num calc" value="${escaparHTML(d.posMetaP)}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
+      <td><input class="num" value="${escaparHTML(d.posMetaM)}" oninput="dadosParcial[${i}].posMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.posReal)}" oninput="dadosParcial[${i}].posReal=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.posRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num calc" value="${escaparHTML(d.mixMetaP)}" readonly title="Meta mensal proporcional aos dias corridos do mês"></td>
+      <td><input class="num" value="${escaparHTML(d.mixMetaM)}" oninput="dadosParcial[${i}].mixMetaM=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.mixReal)}" oninput="dadosParcial[${i}].mixReal=this.value;autoCalcP(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.mixRes)}" readonly title="Calculado automaticamente"></td>
       <td style="white-space:nowrap">
         <button class="edit-btn" onclick="abrirEdit(${i},'parcial')" title="Editar em formulário">✏️</button>
         <button class="del-btn" onclick="dadosParcial.splice(${i},1);renderParcial()" title="Remover">✕</button>
@@ -180,9 +183,10 @@ function renderParcial() {
     )
     .join("");
   atualizarListagemAusentes();
+  agendarSalvarEstado();
 }
 function campoPerformanceHTML(tipo, indice, campo, valor, manual) {
-  return `<div class="performance-controls"><input class="num ${manual ? "performance-manual" : "calc"}" type="number" min="0" max="100" step="0.01" value="${valor}" title="${manual ? "Ajuste manual" : "Calculado pelos indicadores"}" onchange="validarPerformanceManual('${tipo}',${indice},'${campo}',this)">${manual ? `<button class="performance-reset" type="button" onclick="resetarPerformance('${tipo}',${indice},'${campo}')" title="Voltar ao cálculo automático" aria-label="Voltar ao cálculo automático">↻</button>` : ""}</div>`;
+  return `<div class="performance-controls"><input class="num ${manual ? "performance-manual" : "calc"}" type="number" min="0" max="100" step="0.01" value="${escaparHTML(valorParaInputNumero(valor))}" title="${manual ? "Ajuste manual" : "Calculado pelos indicadores"}" onchange="validarPerformanceManual('${tipo}',${indice},'${campo}',this)">${manual ? `<button class="performance-reset" type="button" onclick="resetarPerformance('${tipo}',${indice},'${campo}')" title="Voltar ao cálculo automático" aria-label="Voltar ao cálculo automático">↻</button>` : ""}</div>`;
 }
 function validarPerformanceManual(tipo, indice, campo, input) {
   const dados = tipo === "parcial" ? dadosParcial : dadosFechamento;
@@ -236,6 +240,7 @@ function autoCalcP(i) {
   });
   cells[3].querySelector("input").value = dadosParcial[i].perfParcial;
   cells[4].querySelector("input").value = dadosParcial[i].perfMensal;
+  agendarSalvarEstado();
 }
 
 /* ============ FECHAMENTO — TABELA ============ */
@@ -263,30 +268,31 @@ function novoFechamento(d = {}) {
   };
 }
 function renderFechamento() {
+  invalidarResultados();
   dadosFechamento.forEach(calcFechamento);
   document.getElementById("tableBodyFechamento").innerHTML = dadosFechamento
     .map(
       (d, i) => `
     <tr>
       <td class="row-num">${i + 1}</td>
-      <td><input class="nome" value="${d.nome}" oninput="dadosFechamento[${i}].nome=this.value;atualizarListagemAusentes()" placeholder="Nome"></td>
-      <td><input class="num" value="${d.ranking}" oninput="dadosFechamento[${i}].ranking=this.value" placeholder="#"></td>
+      <td><input class="nome" value="${escaparHTML(d.nome)}" oninput="dadosFechamento[${i}].nome=this.value;atualizarListagemAusentes();agendarSalvarEstado()" placeholder="Nome"></td>
+      <td><input class="num" value="${escaparHTML(d.ranking)}" oninput="dadosFechamento[${i}].ranking=this.value;agendarSalvarEstado()" placeholder="#"></td>
       <td class="performance-cell">${campoPerformanceHTML("fechamento", i, "perfMensal", d.perfMensal, d.perfMensalManual)}</td>
-      <td><input class="num" value="${d.nvMeta}" oninput="dadosFechamento[${i}].nvMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.nvReal}" oninput="dadosFechamento[${i}].nvReal=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.nvRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num" value="${d.tmMeta}" oninput="dadosFechamento[${i}].tmMeta=this.value;autoCalcF(${i})" placeholder="3000"></td>
-      <td><input class="num" value="${d.tmReal}" oninput="dadosFechamento[${i}].tmReal=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.tmRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num" value="${d.ovMeta}" oninput="dadosFechamento[${i}].ovMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.ovReal}" oninput="dadosFechamento[${i}].ovReal=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.ovRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num" value="${d.posMeta}" oninput="dadosFechamento[${i}].posMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.posReal}" oninput="dadosFechamento[${i}].posReal=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.posRes}" readonly title="Calculado automaticamente"></td>
-      <td><input class="num" value="${d.mixMeta}" oninput="dadosFechamento[${i}].mixMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num" value="${d.mixReal}" oninput="dadosFechamento[${i}].mixReal=this.value;autoCalcF(${i})" placeholder="0"></td>
-      <td><input class="num calc" value="${d.mixRes}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.nvMeta)}" oninput="dadosFechamento[${i}].nvMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.nvReal)}" oninput="dadosFechamento[${i}].nvReal=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.nvRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.tmMeta)}" oninput="dadosFechamento[${i}].tmMeta=this.value;autoCalcF(${i})" placeholder="3000"></td>
+      <td><input class="num" value="${escaparHTML(d.tmReal)}" oninput="dadosFechamento[${i}].tmReal=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.tmRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.ovMeta)}" oninput="dadosFechamento[${i}].ovMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.ovReal)}" oninput="dadosFechamento[${i}].ovReal=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.ovRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.posMeta)}" oninput="dadosFechamento[${i}].posMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.posReal)}" oninput="dadosFechamento[${i}].posReal=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.posRes)}" readonly title="Calculado automaticamente"></td>
+      <td><input class="num" value="${escaparHTML(d.mixMeta)}" oninput="dadosFechamento[${i}].mixMeta=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num" value="${escaparHTML(d.mixReal)}" oninput="dadosFechamento[${i}].mixReal=this.value;autoCalcF(${i})" placeholder="0"></td>
+      <td><input class="num calc" value="${escaparHTML(d.mixRes)}" readonly title="Calculado automaticamente"></td>
       <td style="white-space:nowrap">
         <button class="edit-btn" onclick="abrirEdit(${i},'fechamento')" title="Editar em formulário">✏️</button>
         <button class="del-btn" onclick="dadosFechamento.splice(${i},1);renderFechamento()" title="Remover">✕</button>
@@ -295,6 +301,7 @@ function renderFechamento() {
     )
     .join("");
   atualizarListagemAusentes();
+  agendarSalvarEstado();
 }
 function autoCalcF(i) {
   calcFechamento(dadosFechamento[i]);
@@ -310,6 +317,7 @@ function autoCalcF(i) {
     cells[ci].querySelector("input").value = dadosFechamento[i][key];
   });
   cells[3].querySelector("input").value = dadosFechamento[i].perfMensal;
+  agendarSalvarEstado();
 }
 
 /* ============ ADD / CLEAR ============ */
@@ -347,77 +355,77 @@ function abrirEdit(i, m) {
   if (m === "parcial") {
     html = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-      <div class="edit-field"><label>Nome</label><input id="e_nome" value="${d.nome}" placeholder="Nome completo"></div>
-      <div class="edit-field"><label>Ranking</label><input id="e_ranking" type="number" value="${d.ranking}"></div>
-      <div class="edit-field"><label>Perf. Parcial % ${d.perfParcialManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfParcial" type="number" min="0" max="100" step="0.01" value="${d.perfParcial}"></div>
-      <div class="edit-field"><label>Perf. Mensal % ${d.perfMensalManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfMensal" type="number" min="0" max="100" step="0.01" value="${d.perfMensal}"></div>
+      <div class="edit-field"><label>Nome</label><input id="e_nome" value="${escaparHTML(d.nome)}" placeholder="Nome completo"></div>
+      <div class="edit-field"><label>Ranking</label><input id="e_ranking" type="number" value="${escaparHTML(valorParaInputNumero(d.ranking))}"></div>
+      <div class="edit-field"><label>Perf. Parcial % ${d.perfParcialManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfParcial" type="number" min="0" max="100" step="0.01" value="${escaparHTML(valorParaInputNumero(d.perfParcial))}"></div>
+      <div class="edit-field"><label>Perf. Mensal % ${d.perfMensalManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfMensal" type="number" min="0" max="100" step="0.01" value="${escaparHTML(valorParaInputNumero(d.perfMensal))}"></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="edit-section"><h4>Novas Vendas (peso 5)</h4>
-        <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_nvMetaP" class="calc-field" readonly value="${d.nvMetaP}"></div>
-        <div class="edit-field"><label>Meta Mensal</label><input id="e_nvMetaM" type="number" value="${d.nvMetaM}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Realizado</label><input id="e_nvReal" type="number" value="${d.nvReal}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_nvRes" class="calc-field" readonly value="${d.nvRes}"></div>
+        <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_nvMetaP" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.nvMetaP))}"></div>
+        <div class="edit-field"><label>Meta Mensal</label><input id="e_nvMetaM" type="number" value="${escaparHTML(valorParaInputNumero(d.nvMetaM))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Realizado</label><input id="e_nvReal" type="number" value="${escaparHTML(valorParaInputNumero(d.nvReal))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_nvRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.nvRes))}"></div>
       </div>
       <div class="edit-section"><h4>Ticket Médio (peso 10)</h4>
-        <div class="edit-field"><label>Meta R$</label><input id="e_tmMeta" type="number" value="${d.tmMeta}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Realizado R$</label><input id="e_tmReal" type="number" value="${d.tmReal}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>% Atingido 🟢</label><input id="e_tmPct" class="calc-field" readonly value="${d.tmPct}"></div>
+        <div class="edit-field"><label>Meta R$</label><input id="e_tmMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.tmMeta))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Realizado R$</label><input id="e_tmReal" type="number" value="${escaparHTML(valorParaInputNumero(d.tmReal))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>% Atingido 🟢</label><input id="e_tmPct" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.tmPct))}"></div>
       </div>
       <div class="edit-section"><h4>Objetivo de Vendas (peso 60)</h4>
-        <div class="edit-field"><label>Meta Parcial R$ (calculada)</label><input id="e_ovMetaP" class="calc-field" readonly value="${d.ovMetaP}"></div>
-        <div class="edit-field"><label>Meta Mensal R$</label><input id="e_ovMetaM" type="number" value="${d.ovMetaM}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Realizado R$</label><input id="e_ovReal" type="number" value="${d.ovReal}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_ovRes" class="calc-field" readonly value="${d.ovRes}"></div>
+        <div class="edit-field"><label>Meta Parcial R$ (calculada)</label><input id="e_ovMetaP" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.ovMetaP))}"></div>
+        <div class="edit-field"><label>Meta Mensal R$</label><input id="e_ovMetaM" type="number" value="${escaparHTML(valorParaInputNumero(d.ovMetaM))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Realizado R$</label><input id="e_ovReal" type="number" value="${escaparHTML(valorParaInputNumero(d.ovReal))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_ovRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.ovRes))}"></div>
       </div>
       <div class="edit-section"><h4>Positivação (peso 15)</h4>
-        <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_posMetaP" class="calc-field" readonly value="${d.posMetaP}"></div>
-        <div class="edit-field"><label>Meta Mensal</label><input id="e_posMetaM" type="number" value="${d.posMetaM}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Realizado</label><input id="e_posReal" type="number" value="${d.posReal}" oninput="previewCalcP()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_posRes" class="calc-field" readonly value="${d.posRes}"></div>
+        <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_posMetaP" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.posMetaP))}"></div>
+        <div class="edit-field"><label>Meta Mensal</label><input id="e_posMetaM" type="number" value="${escaparHTML(valorParaInputNumero(d.posMetaM))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Realizado</label><input id="e_posReal" type="number" value="${escaparHTML(valorParaInputNumero(d.posReal))}" oninput="previewCalcP()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_posRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.posRes))}"></div>
       </div>
       <div class="edit-section" style="grid-column:1/-1"><h4>Mix de Produtos (peso 10)</h4>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px">
-          <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_mixMetaP" class="calc-field" readonly value="${d.mixMetaP}"></div>
-          <div class="edit-field"><label>Meta Mensal</label><input id="e_mixMetaM" type="number" value="${d.mixMetaM}" oninput="previewCalcP()"></div>
-          <div class="edit-field"><label>Realizado</label><input id="e_mixReal" type="number" value="${d.mixReal}" oninput="previewCalcP()"></div>
-          <div class="edit-field"><label>Resultado 🟢</label><input id="e_mixRes" class="calc-field" readonly value="${d.mixRes}"></div>
+          <div class="edit-field"><label>Meta Parcial (calculada)</label><input id="e_mixMetaP" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.mixMetaP))}"></div>
+          <div class="edit-field"><label>Meta Mensal</label><input id="e_mixMetaM" type="number" value="${escaparHTML(valorParaInputNumero(d.mixMetaM))}" oninput="previewCalcP()"></div>
+          <div class="edit-field"><label>Realizado</label><input id="e_mixReal" type="number" value="${escaparHTML(valorParaInputNumero(d.mixReal))}" oninput="previewCalcP()"></div>
+          <div class="edit-field"><label>Resultado 🟢</label><input id="e_mixRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.mixRes))}"></div>
         </div>
       </div>
     </div>`;
   } else {
     html = `
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px">
-      <div class="edit-field"><label>Nome</label><input id="e_nome" value="${d.nome}" placeholder="Nome completo"></div>
-      <div class="edit-field"><label>Ranking</label><input id="e_ranking" type="number" value="${d.ranking}"></div>
-      <div class="edit-field" style="grid-column:1/-1"><label>Perf. Mensal % ${d.perfMensalManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfMensal" type="number" min="0" max="100" step="0.01" value="${d.perfMensal}"></div>
+      <div class="edit-field"><label>Nome</label><input id="e_nome" value="${escaparHTML(d.nome)}" placeholder="Nome completo"></div>
+      <div class="edit-field"><label>Ranking</label><input id="e_ranking" type="number" value="${escaparHTML(valorParaInputNumero(d.ranking))}"></div>
+      <div class="edit-field" style="grid-column:1/-1"><label>Perf. Mensal % ${d.perfMensalManual ? "(ajuste manual)" : "(calculada)"}</label><input id="e_perfMensal" type="number" min="0" max="100" step="0.01" value="${escaparHTML(valorParaInputNumero(d.perfMensal))}"></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
       <div class="edit-section"><h4>Novas Vendas (peso 5)</h4>
-        <div class="edit-field"><label>Meta</label><input id="e_nvMeta" type="number" value="${d.nvMeta}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Realizado</label><input id="e_nvReal" type="number" value="${d.nvReal}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_nvRes" class="calc-field" readonly value="${d.nvRes}"></div>
+        <div class="edit-field"><label>Meta</label><input id="e_nvMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.nvMeta))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Realizado</label><input id="e_nvReal" type="number" value="${escaparHTML(valorParaInputNumero(d.nvReal))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_nvRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.nvRes))}"></div>
       </div>
       <div class="edit-section"><h4>Ticket Médio (peso 10)</h4>
-        <div class="edit-field"><label>Meta R$</label><input id="e_tmMeta" type="number" value="${d.tmMeta}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Realizado R$</label><input id="e_tmReal" type="number" value="${d.tmReal}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_tmRes" class="calc-field" readonly value="${d.tmRes}"></div>
+        <div class="edit-field"><label>Meta R$</label><input id="e_tmMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.tmMeta))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Realizado R$</label><input id="e_tmReal" type="number" value="${escaparHTML(valorParaInputNumero(d.tmReal))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_tmRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.tmRes))}"></div>
       </div>
       <div class="edit-section"><h4>Objetivo de Vendas (peso 60)</h4>
-        <div class="edit-field"><label>Meta R$</label><input id="e_ovMeta" type="number" value="${d.ovMeta}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Realizado R$</label><input id="e_ovReal" type="number" value="${d.ovReal}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_ovRes" class="calc-field" readonly value="${d.ovRes}"></div>
+        <div class="edit-field"><label>Meta R$</label><input id="e_ovMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.ovMeta))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Realizado R$</label><input id="e_ovReal" type="number" value="${escaparHTML(valorParaInputNumero(d.ovReal))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_ovRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.ovRes))}"></div>
       </div>
       <div class="edit-section"><h4>Positivação (peso 15)</h4>
-        <div class="edit-field"><label>Meta</label><input id="e_posMeta" type="number" value="${d.posMeta}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Realizado</label><input id="e_posReal" type="number" value="${d.posReal}" oninput="previewCalcF()"></div>
-        <div class="edit-field"><label>Resultado 🟢</label><input id="e_posRes" class="calc-field" readonly value="${d.posRes}"></div>
+        <div class="edit-field"><label>Meta</label><input id="e_posMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.posMeta))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Realizado</label><input id="e_posReal" type="number" value="${escaparHTML(valorParaInputNumero(d.posReal))}" oninput="previewCalcF()"></div>
+        <div class="edit-field"><label>Resultado 🟢</label><input id="e_posRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.posRes))}"></div>
       </div>
       <div class="edit-section" style="grid-column:1/-1"><h4>Mix de Produtos (peso 10)</h4>
         <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
-          <div class="edit-field"><label>Meta</label><input id="e_mixMeta" type="number" value="${d.mixMeta}" oninput="previewCalcF()"></div>
-          <div class="edit-field"><label>Realizado</label><input id="e_mixReal" type="number" value="${d.mixReal}" oninput="previewCalcF()"></div>
-          <div class="edit-field"><label>Resultado 🟢</label><input id="e_mixRes" class="calc-field" readonly value="${d.mixRes}"></div>
+          <div class="edit-field"><label>Meta</label><input id="e_mixMeta" type="number" value="${escaparHTML(valorParaInputNumero(d.mixMeta))}" oninput="previewCalcF()"></div>
+          <div class="edit-field"><label>Realizado</label><input id="e_mixReal" type="number" value="${escaparHTML(valorParaInputNumero(d.mixReal))}" oninput="previewCalcF()"></div>
+          <div class="edit-field"><label>Resultado 🟢</label><input id="e_mixRes" class="calc-field" readonly value="${escaparHTML(valorParaInputNumero(d.mixRes))}"></div>
         </div>
       </div>
     </div>`;

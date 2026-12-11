@@ -103,42 +103,42 @@ function explicacaoIndicadoresHTML() {
     [
       "Novas Vendas",
       5,
-      "Quantos clientes novos(Nunca compraram antes) o representante trouxe.",
-      "É o indicador que mostra prospecção ativa em vez de antender apenas a carteira existente.",
+      "Quantos clientes novos (que nunca compraram antes) o representante trouxe.",
+      "É o indicador que mostra prospecção ativa em vez de atender apenas a carteira existente.",
       "Qualquer novo cliente é positivo; zero indica estagnação na carteira.",
-      "Garante que a equipe continua expandindo a base de cliente.",
+      "Garante que a equipe continua expandindo a base de clientes.",
     ],
     [
       "Ticket Médio",
       10,
       "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
       "Vendas de valor baixo demais podem indicar vendas pequenas demais para o esforço comercial.",
-      "Acima da meta(Ex:R$3.000) é bom!; Muito abaixo pode indicar necessidade de revisão da abordagem comercial.",
+      "Acima da meta (ex.: R$ 3.000) é bom; muito abaixo pode indicar necessidade de revisão da abordagem comercial.",
       "Avalia a qualidade da venda, não apenas a quantidade.",
     ],
     [
       "Objetivo de Vendas",
       60,
       "Faturamento total realizado em relação ao objetivo de vendas estabelecido para o período.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
+      "É o indicador de maior peso: mostra se o volume de faturamento está no ritmo necessário para cumprir a meta.",
+      "Abaixo de 100% indica que ainda falta faturar; muito abaixo sinaliza risco de não bater o objetivo.",
+      "Garante foco no resultado financeiro e prioriza ações que aumentam o faturamento.",
     ],
     [
       "Positivação",
       15,
       "Quantidade de clientes positivados, ou seja, clientes que realizaram compras, comparada à meta.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
+      "Mede quantos clientes efetivamente compraram, mostrando se a base está sendo trabalhada de forma ativa.",
+      "Quanto mais próximo da meta, melhor; muito abaixo indica carteira pouco explorada ou clientes inativos.",
+      "Ajuda a ampliar a quantidade de clientes atendidos, não apenas o valor vendido.",
     ],
     [
       "Mix de Produtos",
       10,
       "Quantidade de produtos diferentes (SKUs) vendidos em relação à meta de variedade.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
-      "Valor médio das vendas. Indica quanto foi vendido, em média, por venda, em comparação com a meta de valor.",
+      "Mostra a variedade de produtos vendidos: um mix amplo reduz a dependência de poucos itens.",
+      "Abaixo da meta indica concentração em poucos SKUs; acima, maior diversificação.",
+      "Estimula vendas cruzadas e protege o resultado de oscilações em produtos específicos.",
     ],
   ];
 
@@ -147,7 +147,7 @@ function explicacaoIndicadoresHTML() {
       ${indicadores
         .map(
           ([nome, peso, oque, interpretacao, bomRuim, paraQueServe]) =>
-            `<div class="indicator-item"><div class="indicator-heading"><strong>${nome}</strong><span>Peso ${peso}</span></div><p><strong>O que mede:</strong> ${oque}</p><p><strong>Interpretar:</strong>${interpretacao}</p><p><strong>Bom/Ruim: </strong>${bomRuim}</p><p><strong>Para que serve: </strong>${paraQueServe}</p></div>`,
+            `<div class="indicator-item"><div class="indicator-heading"><strong>${nome}</strong><span>Peso ${peso}</span></div><p><strong>O que mede:</strong> ${oque}</p><p><strong>Interpretar:</strong> ${interpretacao}</p><p><strong>Bom/Ruim: </strong>${bomRuim}</p><p><strong>Para que serve: </strong>${paraQueServe}</p></div>`,
         )
         .join("")}
     </div>
@@ -277,8 +277,8 @@ function validarValoresRelatorio(dados, fonte) {
     for (const [campo, rotulo] of campos) {
       const valor = dadosPessoa[campo];
       if (!temValor(valor)) continue;
-      const numero = Number(String(valor).replace(",", "."));
-      if (!Number.isFinite(numero) || numero < 0) {
+      const numero = parseNumero(valor);
+      if (numero === null || numero < 0) {
         alert(`${rotulo} de ${dadosPessoa.nome} deve ser um número igual ou maior que zero.`);
         return false;
       }
@@ -292,7 +292,8 @@ function validarValoresRelatorio(dados, fonte) {
         : [["perfMensal", dadosPessoa.perfMensalManual]];
     for (const [campo, manual] of performances) {
       const valor = dadosPessoa[campo];
-      if (manual && (Number(valor) < 0 || Number(valor) > 100)) {
+      const numero = parseNumero(valor);
+      if (manual && (numero === null || numero < 0 || numero > 100)) {
         alert(`A performance manual de ${dadosPessoa.nome} deve estar entre 0 e 100.`);
         return false;
       }
@@ -322,7 +323,7 @@ function relParcial(d) {
   const tmPct = f(d.tmPct);
   const tot = resultadoPonderado(d, "parcial");
   return `<div class="rel">
-    <div class="hd"><div class="hd-left">${marcaRelatorioHTML()}<h1>Relatório Individual de Desempenho</h1><h2>${d.nome} · ${mes}</h2></div><div class="hd-right"><strong>Referência: ${periodo}</strong> <!-- <div class="rank-pill">🏆 ${d.ranking}º lugar no ranking</div> --> </div></div>
+    <div class="hd"><div class="hd-left">${marcaRelatorioHTML()}<h1>Relatório Individual de Desempenho</h1><h2>${escaparHTML(d.nome)} · ${mes}</h2></div><div class="hd-right"><strong>Referência: ${periodo}</strong> <!-- <div class="rank-pill">🏆 ${d.ranking}º lugar no ranking</div> --> </div></div>
     <div class="sec">Resumo do Desempenho</div>
     <div class="top-cards">
       <!--<div class="tc tc-azul"><div class="lbl">Posição</div><div class="val c-azul">${d.ranking}º</div><div class="sub">ranking</div></div> -->
@@ -366,7 +367,7 @@ function relParcial(d) {
     <div class="sec">⚡ Prioridades até o fim do mês</div>
     <div class="prior-box">${priorParcial(d)}</div>
     ${explicacaoIndicadoresHTML()}
-    <div class="ft"><span>Relatório Individual · ${d.nome} · ${mes}</span><span>Confidencial · Diretoria Comercial</span></div>
+    <div class="ft"><span>Relatório Individual · ${escaparHTML(d.nome)} · ${mes}</span><span>Confidencial · Diretoria Comercial</span></div>
   </div>`;
 }
 
@@ -440,7 +441,7 @@ function relFechamento(d) {
       `<div class="resumo-item"><span>Mix de Produtos</span><strong>${d.mixReal} / ${d.mixMeta} SKUs (faltaram ${(f(d.mixMeta) - f(d.mixReal)).toFixed(0)})</strong></div>`,
     );
   return `<div class="rel">
-    <div class="hd"><div class="hd-left">${marcaRelatorioHTML()}<h1>Relatório de Fechamento do Mês</h1><h2>${d.nome} · ${mes}</h2></div><div class="hd-right"><strong>Período: ${periodo}</strong> <!-- <div class="rank-pill">🏆 ${d.ranking}º lugar no ranking</div> --> </div></div>
+    <div class="hd"><div class="hd-left">${marcaRelatorioHTML()}<h1>Relatório de Fechamento do Mês</h1><h2>${escaparHTML(d.nome)} · ${mes}</h2></div><div class="hd-right"><strong>Período: ${periodo}</strong> <!-- <div class="rank-pill">🏆 ${d.ranking}º lugar no ranking</div> --> </div></div>
     <div class="sec">Visão Geral</div>
     <div class="top-cards">
       
@@ -473,7 +474,7 @@ function relFechamento(d) {
     <div class="sec">🎯 Ações Recomendadas para o Próximo Mês</div>
     <div class="prior-box">${acoesAuto(d)}</div>
     ${explicacaoIndicadoresHTML()}
-    <div class="ft"><span>Relatório de Fechamento · ${d.nome} · ${mes}</span><span>Confidencial · Diretoria Comercial</span></div>
+    <div class="ft"><span>Relatório de Fechamento · ${escaparHTML(d.nome)} · ${mes}</span><span>Confidencial · Diretoria Comercial</span></div>
   </div>`;
 }
 
@@ -520,7 +521,7 @@ function gerarTodos() {
             return `<div class="rcm-pi ${tc}"><div class="pl">Metas</div><div class="pv ${vc}">${bat}/5</div><div class="ps">batidas</div></div>`;
           })();
     const idx = dados.indexOf(d);
-    div.innerHTML = `<div class="rcm-head"><span class="rcm-name">${d.nome}</span><span class="rcm-rank">${d.ranking}º</span></div>
+    div.innerHTML = `<div class="rcm-head"><span class="rcm-name">${escaparHTML(d.nome)}</span><span class="rcm-rank">${escaparHTML(d.ranking)}º</span></div>
       <div class="rcm-body"><div class="rcm-perf">${p2}<div class="rcm-pi ${pmTc}"><div class="pl">Mensal</div><div class="pv ${pmCls}">${pm}%</div><div class="ps ${pmCls}">${pmLbl}</div></div></div>
       <div class="rcm-actions"><button class="btn-view" onclick="verRel(${idx})">👁 Ver</button><button class="btn-print" onclick="imprimirRel(${idx})">🖨️ PDF</button></div></div>`;
     list.appendChild(div);
@@ -539,11 +540,17 @@ function gerarTodos() {
 function verRel(i) {
   const dados = modo === "parcial" ? dadosParcial : dadosFechamento;
   if (modo === "parcial" && !validarPeriodoParcialUI()) return;
-  const html = gerarRelatorio(dados[i]);
+  const d = dados[i];
+  if (!d) {
+    alert("Este relatório está desatualizado. Gere os relatórios novamente.");
+    invalidarResultados();
+    return;
+  }
+  const html = gerarRelatorio(d);
   relAtual = html;
-  relAtualNome = dados[i].nome;
+  relAtualNome = d.nome;
   document.getElementById("modalTitle").textContent =
-    `Relatório — ${dados[i].nome}`;
+    `Relatório — ${d.nome}`;
   document.getElementById("modalContent").innerHTML = html;
   document.getElementById("modalOverlay").classList.add("active");
 }
@@ -565,8 +572,14 @@ const reportThemeCSS = `.rel{font-family:'Aptos','Segoe UI Variable','Segoe UI',
 const projectionPrintCSS = `.projection-summary{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:14px;padding:14px 16px;margin-bottom:10px;border:1px solid #f8a815;border-left:4px solid #f8a815;border-radius:9px;background:#fff4d9;break-inside:avoid;page-break-inside:avoid}.projection-summary div{display:flex;flex-direction:column;gap:3px;color:#696969;font-size:10px;text-transform:uppercase;font-weight:700}.projection-summary strong{color:#83171b;font-size:25px;line-height:1.1}.projection-summary p{color:#3f3f3f;font-size:11px;line-height:1.45}.projection-table{margin-bottom:8px}.projection-table th{white-space:normal}`;
 function printHTML(html, nome) {
   const win = window.open("", "_blank");
+  if (!win) {
+    alert(
+      "Não foi possível abrir a janela de impressão. Verifique se o bloqueador de pop-ups permite esta página.",
+    );
+    return;
+  }
   win.document.write(
-    `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Individual - ${nome}</title><style>${printCSS}${historyPrintCSS}${brandPrintCSS}${comparisonPrintCSS}${trendPrintCSS}${indicatorPrintCSS}${reportThemeCSS}${projectionPrintCSS}</style></head><body>${html}</body></html>`,
+    `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>Relatório Individual - ${escaparHTML(nome)}</title><style>${printCSS}${historyPrintCSS}${brandPrintCSS}${comparisonPrintCSS}${trendPrintCSS}${indicatorPrintCSS}${reportThemeCSS}${projectionPrintCSS}</style></head><body>${html}</body></html>`,
   );
   win.document.close();
   setTimeout(() => {
@@ -580,38 +593,51 @@ function imprimirAtual() {
 function imprimirRel(i) {
   if (modo === "parcial" && !validarPeriodoParcialUI()) return;
   const d = (modo === "parcial" ? dadosParcial : dadosFechamento)[i];
+  if (!d) {
+    alert("Este relatório está desatualizado. Gere os relatórios novamente.");
+    invalidarResultados();
+    return;
+  }
   printHTML(gerarRelatorio(d), d.nome);
 }
 function imprimirTodos() {
   if (modo === "parcial" && !validarPeriodoParcialUI()) return;
-  const dados = modo === "parcial" ? dadosParcial : dadosFechamento;
-  let h = "";
-  dados
-    .filter((d) => d.nome)
-    .forEach((d, i) => {
-      h +=
-        gerarRelatorio(d) +
-        (i < dados.length - 1
-          ? '<div style="page-break-after:always"></div>'
-          : "");
-    });
+  const dados = (modo === "parcial" ? dadosParcial : dadosFechamento).filter(
+    (d) => d.nome && d.nome.trim(),
+  );
+  if (!dados.length) {
+    alert("Adicione ao menos um representante com nome!");
+    return;
+  }
+  const h = dados
+    .map((d, i) => gerarRelatorio(d) + (i < dados.length - 1 ? '<div style="page-break-after:always"></div>' : ""))
+    .join("");
   printHTML(h, "Relatorios_Lote");
 }
 
 /* ============ ZIP ============ */
 async function baixarZip() {
   if (modo !== "fechamento") return;
+  if (typeof JSZip === "undefined") {
+    alert(
+      "A biblioteca de ZIP não foi carregada. Verifique sua conexão e recarregue a página.",
+    );
+    return;
+  }
+  const dados = dadosFechamento.filter((d) => d.nome && d.nome.trim());
+  if (!dados.length) {
+    alert("Adicione ao menos um representante com nome!");
+    return;
+  }
   const zip = new JSZip();
   const mes = document.getElementById("mesInput").value;
-  dadosFechamento
-    .filter((d) => d.nome && d.nome.trim())
-    .forEach((d) => {
-      const nome = `Relatório Individual - ${d.nome.replace(/[\/\\:*?"<>|]/g, "_")}`;
-      zip.file(
-        `${nome}.html`,
-        `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${nome}</title><style>${printCSS}${historyPrintCSS}${brandPrintCSS}${comparisonPrintCSS}${trendPrintCSS}${indicatorPrintCSS}${reportThemeCSS}${projectionPrintCSS}</style></head><body>${relFechamento(d)}</body></html>`,
-      );
-    });
+  dados.forEach((d) => {
+    const nome = `Relatório Individual - ${d.nome.replace(/[\/\\:*?"<>|]/g, "_")}`;
+    zip.file(
+      `${nome}.html`,
+      `<!DOCTYPE html><html lang="pt-BR"><head><meta charset="UTF-8"><title>${escaparHTML(nome)}</title><style>${printCSS}${historyPrintCSS}${brandPrintCSS}${comparisonPrintCSS}${trendPrintCSS}${indicatorPrintCSS}${reportThemeCSS}${projectionPrintCSS}</style></head><body>${relFechamento(d)}</body></html>`,
+    );
+  });
   const blob = await zip.generateAsync({ type: "blob" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);

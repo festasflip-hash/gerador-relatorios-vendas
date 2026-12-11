@@ -8,7 +8,15 @@ function getTemplates() {
   }
 }
 function saveTemplates(t) {
-  localStorage.setItem(TPL_KEY, JSON.stringify(t));
+  try {
+    localStorage.setItem(TPL_KEY, JSON.stringify(t));
+    return true;
+  } catch {
+    alert(
+      "Não foi possível salvar os templates neste navegador (armazenamento cheio ou indisponível).",
+    );
+    return false;
+  }
 }
 
 function salvarComoTemplate() {
@@ -38,7 +46,7 @@ function salvarComoTemplate() {
     if (!confirm(`Template "${nome}" já existe. Sobrescrever?`)) return;
     tpls[existe] = tpl;
   } else tpls.push(tpl);
-  saveTemplates(tpls);
+  if (!saveTemplates(tpls)) return;
   alert(`✅ Template "${nome}" salvo com sucesso!`);
 }
 
@@ -63,7 +71,7 @@ function renderTplBody() {
     .map(
       (t, i) => `
     <div class="tpl-item">
-      <div><div class="ti-name">${t.nome}</div><div class="ti-sub">${t.modo === "parcial" ? "Parcial" : "Fechamento"} · ${Object.keys(t.metas).length} campos de meta</div></div>
+      <div><div class="ti-name">${escaparHTML(t.nome)}</div><div class="ti-sub">${t.modo === "parcial" ? "Parcial" : "Fechamento"} · ${Object.keys(t.metas).length} campos de meta</div></div>
       <button class="btn btn-add" onclick="aplicarTemplate(${t.id})" style="padding:5px 10px;font-size:11px">+ Aplicar</button>
       <button class="del-btn" onclick="deletarTemplate(${t.id})" style="font-size:11px">✕</button>
     </div>`,
@@ -127,7 +135,7 @@ function handleJSON(e) {
           }
         }
       });
-      saveTemplates(existing);
+      if (!saveTemplates(existing)) return;
       alert(`✅ ${added} template(s) importado(s)!`);
       renderTplBody();
     } catch {

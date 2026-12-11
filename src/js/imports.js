@@ -150,6 +150,12 @@ function handleCSV(e) {
   const r = new FileReader();
   r.onload = (ev) => {
     const dados = parseReportCSV(ev.target.result, modoImportacao);
+    if (!dados.length) {
+      alert(
+        "Nenhum representante válido foi encontrado no CSV. Confira o cabeçalho e o modelo do modo selecionado.",
+      );
+      return;
+    }
     if (modoImportacao === "parcial") {
       dadosParcial = dados;
       renderParcial();
@@ -157,7 +163,9 @@ function handleCSV(e) {
       dadosFechamento = dados;
       renderFechamento();
     }
-    alert("✅ Importado e calculado com sucesso!");
+    alert(
+      `✅ ${dados.length} representante(s) importado(s) e calculado(s) com sucesso!`,
+    );
   };
   r.readAsText(file);
   e.target.value = "";
@@ -181,11 +189,19 @@ function handleCSVAnterior(e) {
   }
   const r = new FileReader();
   r.onload = (ev) => {
-    dadosMesAnterior = parseReportCSV(ev.target.result, "fechamento", {
+    const dados = parseReportCSV(ev.target.result, "fechamento", {
       recalcularPerformance: true,
     });
+    if (!dados.length) {
+      alert(
+        "Nenhum representante válido foi encontrado no CSV de fechamento. Confira o arquivo e o mês selecionado.",
+      );
+      return;
+    }
+    dadosMesAnterior = dados;
     mesHistorico = mesAnterior;
     atualizarStatusHistorico();
+    agendarSalvarEstado();
     if (modo === "dashboard") renderDashboard();
     alert(
       `✅ Fechamento de ${rotuloMes(mesAnterior)} importado para comparação!`,
@@ -197,6 +213,7 @@ function handleCSVAnterior(e) {
 function handleMonthChange() {
   atualizarDatasDoMes();
   atualizarStatusHistorico();
+  agendarSalvarEstado();
   if (modo === "dashboard") renderDashboard();
 }
 function detectarDelimitadorCSV(linha) {

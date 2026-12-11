@@ -1,9 +1,16 @@
 /* ============ INICIALIZACAO ============ */
+const estadoRestaurado = carregarEstado();
 atualizarMarcaUI();
 atualizarControlesPeriodo();
-atualizarStatusPeriodo();
-dadosParcial.push(novoParcial());
-dadosParcial.push(novoParcial());
-dadosParcial.push(novoParcial());
+if (estadoRestaurado) {
+  atualizarDatasDoMes();
+} else {
+  atualizarStatusPeriodo();
+  dadosParcial.push(novoParcial());
+  dadosParcial.push(novoParcial());
+  dadosParcial.push(novoParcial());
+}
 renderParcial();
-atualizarStatusHistorico();
+renderFechamento();
+switchTab(modo);
+window.addEventListener("beforeunload", salvarEstado);

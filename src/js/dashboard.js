@@ -129,7 +129,7 @@ function renderDashboard() {
   if (semMeta.length > 0)
     narrativas.push({
       c: "#e74c3c",
-      t: `${semMeta.length} representante(s) <strong>sem nenhuma meta batida</strong>: ${semMeta.map((d) => d.nome).join(", ")}.`,
+      t: `${semMeta.length} representante(s) <strong>sem nenhuma meta batida</strong>: ${semMeta.map((d) => escaparHTML(d.nome)).join(", ")}.`,
     });
   if (piorInd.pctMedio < 60)
     narrativas.push({
@@ -141,7 +141,7 @@ function renderDashboard() {
       c: "#e67e22",
       t: `${abaixoMedia.length} representante(s) abaixo da média (${mediaEq.toFixed(0)}%): ${abaixoMedia
         .slice(0, 5)
-        .map((d) => d.nome + " (" + f(d.perfMensal) + "%)")
+        .map((d) => escaparHTML(d.nome) + " (" + f(d.perfMensal) + "%)")
         .join(", ")}${abaixoMedia.length > 5 ? "…" : ""}.`,
     });
   const positivas = [];
@@ -204,7 +204,7 @@ function renderDashboard() {
           <div class="dist-row"><div class="dist-label" style="color:#e67e22">🟡 Média</div><div class="dist-track"><div class="dist-fill" style="width:${total > 0 ? (media / total) * 100 : 0}%;background:linear-gradient(90deg,#e67e22,#f39c12)">${media > 0 ? media : ""}</div></div><div class="dist-count">${media}/${total}</div></div>
           <div class="dist-row"><div class="dist-label" style="color:#e74c3c">🔴 Baixa</div><div class="dist-track"><div class="dist-fill" style="width:${total > 0 ? (baixa / total) * 100 : 0}%;background:linear-gradient(90deg,#c0392b,#e74c3c)">${baixa > 0 ? baixa : ""}</div></div><div class="dist-count">${baixa}/${total}</div></div>
         </div>
-        ${semMeta.length > 0 ? `<div style="margin-top:16px"><p style="font-size:11px;font-weight:700;color:#c0392b;margin-bottom:8px;text-transform:uppercase">🚫 Sem nenhuma meta batida</p><div class="zero-list">${semMeta.map((d) => `<div class="zero-item"><div class="zero-dot"></div>${d.nome}</div>`).join("")}</div></div>` : ""}
+        ${semMeta.length > 0 ? `<div style="margin-top:16px"><p style="font-size:11px;font-weight:700;color:#c0392b;margin-bottom:8px;text-transform:uppercase">🚫 Sem nenhuma meta batida</p><div class="zero-list">${semMeta.map((d) => `<div class="zero-item"><div class="zero-dot"></div>${escaparHTML(d.nome)}</div>`).join("")}</div></div>` : ""}
       </div>
       <div class="dash-section">
         <h3>🎯 Gargalo Coletivo por Indicador</h3>
@@ -217,7 +217,7 @@ function renderDashboard() {
     <div class="dash-section">
       <h3>🏆 Top Performers</h3>
       <div class="top-list">
-        ${topPerf.map((d, i) => `<div class="top-item"><div class="ti-pos">${["🥇", "🥈", "🥉"][i]}</div><div class="ti-info"><div class="ti-name">${d.nome}</div><div class="ti-sub">${fonte === "fechamento" ? `${[f(d.nvReal) >= f(d.nvMeta), f(d.tmReal) >= f(d.tmMeta), f(d.ovReal) >= f(d.ovMeta), f(d.posReal) >= f(d.posMeta), f(d.mixReal) >= f(d.mixMeta)].filter(Boolean).length}/5 metas batidas · Obj. Vendas: R$ ${fmt(f(d.ovReal))}` : `Perf. parcial: ${f(d.perfParcial) || "—"}%`}</div></div><div class="ti-pct">${f(d.perfMensal)}%</div></div>`).join("")}
+        ${topPerf.map((d, i) => `<div class="top-item"><div class="ti-pos">${["🥇", "🥈", "🥉"][i]}</div><div class="ti-info"><div class="ti-name">${escaparHTML(d.nome)}</div><div class="ti-sub">${fonte === "fechamento" ? `${[f(d.nvReal) >= f(d.nvMeta), f(d.tmReal) >= f(d.tmMeta), f(d.ovReal) >= f(d.ovMeta), f(d.posReal) >= f(d.posMeta), f(d.mixReal) >= f(d.mixMeta)].filter(Boolean).length}/5 metas batidas · Obj. Vendas: R$ ${fmt(f(d.ovReal))}` : `Perf. parcial: ${f(d.perfParcial) || "—"}%`}</div></div><div class="ti-pct">${f(d.perfMensal)}%</div></div>`).join("")}
       </div>
       <h3 style="margin-bottom:12px">📋 Ranking Completo</h3>
       <table class="rank-table">
@@ -234,7 +234,7 @@ function renderDashboard() {
             const ovFalta = ovMeta > ovReal ? ovMeta - ovReal : 0;
             return `<tr>
             <td><span class="rt-medal ${med}">${i + 1}</span></td>
-            <td><strong>${d.nome}</strong>${pct < mediaEq ? `<span style="font-size:10px;color:#e67e22;margin-left:6px">↓ abaixo da média</span>` : ""}</td>
+            <td><strong>${escaparHTML(d.nome)}</strong>${pct < mediaEq ? `<span style="font-size:10px;color:#e67e22;margin-left:6px">↓ abaixo da média</span>` : ""}</td>
             <td><span class="rt-bar-bg"><span class="rt-bar-f" style="width:${Math.min(pct, 100)}%;background:${colorHex(pct)}"></span></span> <span style="font-weight:700;color:${colorHex(pct)}">${pct}%</span> <span style="font-size:10px;font-weight:600;margin-left:4px;padding:2px 6px;border-radius:10px;background:${pct >= 90 ? "#eafaf1" : pct >= 50 ? "#fef9e7" : "#fdf2f2"};color:${colorHex(pct)}">${lbl}</span></td>
             <td style="font-size:12px;color:#555">R$ ${fmt(ovMeta)}</td>
             <td style="font-size:12px;font-weight:700;color:${colorHex(ovPct)}">R$ ${fmt(ovReal)}</td>
